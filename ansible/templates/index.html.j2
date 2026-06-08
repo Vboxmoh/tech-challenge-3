@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>TC3 — Hello World</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #0f172a;
+      color: #f1f5f9;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .card {
+      text-align: center;
+      padding: 3rem 4rem;
+      background: #1e293b;
+      border-radius: 1rem;
+      border: 1px solid #334155;
+      box-shadow: 0 25px 50px rgba(0,0,0,0.4);
+    }
+    h1 { font-size: 3rem; color: #38bdf8; margin-bottom: 1rem; }
+    p  { font-size: 1.1rem; color: #94a3b8; margin: 0.4rem 0; }
+    .badge {
+      display: inline-block;
+      margin-top: 1.5rem;
+      padding: 0.4rem 1rem;
+      background: #0ea5e9;
+      border-radius: 9999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Hello, World!</h1>
+    <p>Serveur : <strong>{{ ansible_hostname }}</strong></p>
+    <p>IP publique : <strong>{{ ansible_default_ipv4.address }}</strong></p>
+    <p>Déployé avec : <strong>Terraform + Ansible</strong></p>
+    <span class="badge">Tech Challenge 3 — Cloud Engineer</span>
+  </div>
+</body>
+</html>

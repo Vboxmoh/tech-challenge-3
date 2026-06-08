@@ -1,0 +1,100 @@
+---
+- name: Configure App EC2 — Nginx + Node Exporter
+  hosts: app
+  become: true   # like sudo to run tasks as root
+
+  tasks:
+
+    # ── NGINX ──────────────────────────────────────────────────────
+    - name: Mise à jour du cache apt
+      apt:
+        update_cache: yes
+        cache_valid_time: 3600  # not re-update if the cache is less than an hour old
+
+    - name: Installation de Nginx
+      apt:
+        name: nginx
+        state: present
+
+    - name: Déploiement de la config Nginx
+      template:
+        src: templates/nginx.conf.j2
+        dest: /etc/nginx/sites-available/tc3
+        owner: root
+        group: root
+        mode: '0644'
+
+    - name: Activation du site tc3
+      file:
+        src: /etc/nginx/sites-available/tc3
+        dest: /etc/nginx/sites-enabled/tc3
+        state: link   # create a symbolic link to enable the site
+
+    - name: Suppression du site default de Nginx
+      file:
+        path: /etc/nginx/sites-enabled/default
+        state: absent
+
+    - name: Déploiement de la page Hello World
+      template:
+        src: templates/index.html.j2
+        dest: /var/www/html/index.html
+        owner: www-data
+        group: www-data
+        mode: '0644'
+
+    - name: Démarrage et activation de Nginx
+      systemd:
+        name: nginx
+        state: restarted
+        enabled: yes
+
+    # ── NODE EXPORTER ──────────────────────────────────────────────
+    - name: Téléchargement de Node Exporter
+      get_url:
+        url: "https://github.com/prometheus/node_exporter/releases/download/v{{ node_exporter_version }}/node_exporter-{{ node_exporter_version }}.linux-amd64.tar.gz"
+        dest: /tmp/node_exporter.tar.gz
+
+    - name: Extraction de Node Exporter
+      unarchive:
+        src: /tmp/node_exporter.tar.gz
+        dest: /tmp/
+        remote_src: yes   # FILE ALREADY ONT THE REMOTE MACHINE
+
+    - name: Copie du binaire Node Exporter
+      copy:
+        src: "/tmp/node_exporter-{{ node_exporter_version }}.linux-amd64/node_exporter"
+        dest: /usr/local/bin/node_exporter
+        remote_src: yes
+        mode: '0755'
+
+    - name: Création du service systemd Node Exporter
+      copy:
+        dest: /etc/systemd/system/node_exporter.service
+        content: |
+          [Unit]
+          Description=Prometheus Node Exporter
+          After=network.target
+
+          [Service]
+          User=nobody
+          ExecStart=/usr/local/bin/node_exporter
+          Restart=on-failure
+
+          [Install]
+          WantedBy=multi-user.target
+
+    - name: Démarrage et activation de Node Exporter
+      systemd:
+        name: node_exporter
+        state: restarted
+        enabled: yes
+        daemon_reload: yes
+
+    # ── LOAD TEST TOOLS ────────────────────────────────────────
+    - name: Installation de stress-ng et apache2-utils (ab)
+      apt:
+        name:
+          - stress-ng
+          - apache2-utils
+        state: present

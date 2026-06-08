@@ -1,0 +1,18 @@
+---
+# ─────────────────────────────────────────────
+# Shared variables beetween hosts
+# ─────────────────────────────────────────────
+
+# versions apps
+prometheus_version: "2.51.0"
+node_exporter_version: "1.7.0"
+grafana_version: "10.4.2"
+
+# Ports
+nginx_port: 80
+node_exporter_port: 9100
+prometheus_port: 9090
+grafana_port: 3000
+
+# Project name
+project_name: "tc3"
